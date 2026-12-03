@@ -678,3 +678,4 @@ oficialmente con The Pokémon Company.
 repositorio con una estrella en GitHub.
 
 **Learn by building. Build by experimenting.**
+# flutterInfiteScrollogin
