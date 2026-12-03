@@ -157,4 +157,4 @@ La captura muestra la app después de llegar al final de la primera página (Pok
 - Al final aparece el `CircularProgressIndicator`, que es el elemento extra del `ListView` (paso 8) e indica que se está pidiendo la página siguiente (`offset=20&limit=20`).
 - El botón de refrescar del `AppBar` está desactivado porque `_isLoading` es `true` mientras dura la petición.
 
-![Infinite scrolling cargando la segunda página](docs/infinite_scroll.png)
+<img width="657" height="682" alt="image" src="https://github.com/user-attachments/assets/b0e03d52-cd8d-400b-8b1a-4f3d5971ade2" />
