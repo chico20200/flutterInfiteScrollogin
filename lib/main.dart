@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 
+
+
 void main() {
   runApp(const PokemonApp());
 }
@@ -36,23 +38,47 @@ class _PokemonListState extends State<PokemonList> {
   List<Map<String, dynamic>> _pokemonList = [];
 
   bool _isLoading = false;
+  bool _hasMore = true;
+  final ScrollController _scrollController = ScrollController();
+  int _offset = 0;
+  final int _limit = 20;
 
   String? _errorMessage;
 
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(() {
+      if (_scrollController.position.pixels >=
+              _scrollController.position.maxScrollExtent - 200 &&
+          !_isLoading) {
+        fetchPokemon();
+      }
+    });
     fetchPokemon();
   }
 
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
   Future<void> fetchPokemon() async {
+
+    
+
+    if (_isLoading || !_hasMore) return;
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
     });
 
+ 
+    
     final url = Uri.parse(
-      'https://pokeapi.co/api/v2/pokemon?limit=50',
+      'https://pokeapi.co/api/v2/pokemon?offset=$_offset&limit=$_limit',
     );
 
     try {
@@ -87,7 +113,9 @@ class _PokemonListState extends State<PokemonList> {
       if (!mounted) return;
 
       setState(() {
-        _pokemonList = pokemonWithImages;
+        _pokemonList.addAll(pokemonWithImages);
+        _offset += _limit;
+        _hasMore = data['next'] != null;
       });
 
     } catch (e) {
@@ -125,13 +153,13 @@ class _PokemonListState extends State<PokemonList> {
   }
 
   Widget buildBody() {
-    if (_isLoading) {
+    if (_isLoading && _pokemonList.isEmpty) {
       return const Center(
         child: CircularProgressIndicator(),
       );
     }
 
-    if (_errorMessage != null) {
+    if (_errorMessage != null && _pokemonList.isEmpty) {
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -147,9 +175,18 @@ class _PokemonListState extends State<PokemonList> {
       );
     }
 
+
+
     return ListView.builder(
-      itemCount: _pokemonList.length,
+      controller: _scrollController,
+      itemCount: _pokemonList.length + (_hasMore ? 1 : 0),
       itemBuilder: (context, index) {
+        if (index == _pokemonList.length) {
+          return const Padding(
+            padding: EdgeInsets.all(16),
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
         final pokemon = _pokemonList[index];
 
         return ListTile(
@@ -174,3 +211,4 @@ class _PokemonListState extends State<PokemonList> {
     );
   }
 }
+

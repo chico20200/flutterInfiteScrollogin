@@ -1,29 +1,20 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:pokemonapi/main.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('PokemonApp muestra el título y maneja errores de red',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(const PokemonApp());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    // El título de la AppBar y el botón de recargar deben estar presentes.
+    expect(find.text('Lista de Pokémon'), findsOneWidget);
+    expect(find.byIcon(Icons.refresh), findsOneWidget);
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
-
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // En los tests las peticiones HTTP reales fallan, así que la app
+    // debe terminar mostrando el mensaje de error y el botón de reintentar.
+    await tester.pumpAndSettle();
+    expect(find.text('Reintentar'), findsOneWidget);
   });
 }
